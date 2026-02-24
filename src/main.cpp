@@ -1,15 +1,21 @@
 #include <libopencm3/stm32/rcc.h>
 #include "led.h"
+#include "systick.h"
 
 int main() {
+  rcc_clock_setup_pll(&rcc_hse_8mhz_3v3[RCC_CLOCK_3V3_168MHZ]);
   Labs::Led orange(GPIOD, GPIO13), green(GPIOD, GPIO12);
-  green.set();
+
+  Labs::Systick systick([&orange]() {
+    orange.toggle();
+  }, 1000);
+
+  Labs::Systick systick2([&green]() {
+    green.toggle();
+  }, 2000);
 
   while (true) {
-
-    orange.toggle();
-    green.toggle();
-    for (volatile uint32_t i = 0; i < 1000000; i++)
-      ;
+    systick.tick();
+    systick2.tick();
   }
 }
